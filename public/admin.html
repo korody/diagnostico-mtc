@@ -374,19 +374,10 @@
             <small>Usada quando nenhum utm_campaign é reconhecido (funil evergreen)</small>
           </div>
 
-          <details style="margin-top:8px;border:1px solid #2a2f3a;border-radius:8px;padding:0 12px;">
-            <summary id="perpetuo_elementos_summary" style="cursor:pointer;padding:12px 0;color:#a5b4fc;font-size:13px;font-weight:600;">
-              URLs por diagnóstico (opcional)
-            </summary>
-            <p style="color:#9ca3af;font-size:12px;margin:0 0 12px;">Sem campanha, se preenchido, o lead com esse diagnóstico é redirecionado para a URL abaixo. Caso contrário, cai na URL Padrão acima.</p>
-            <div class="grid-2" id="perpetuoElementosList"></div>
-          </details>
-
           <h3 style="margin-top: 28px; margin-bottom: 16px; color: #a5b4fc;">Campanhas por utm_campaign</h3>
           <div id="campanhasList"></div>
           <div class="btn-group" style="margin-top: 12px;">
             <button onclick="addCampanha()">+ Nova Campanha</button>
-            <button onclick="saveFunis()" style="background: #22c55e;">💾 Salvar Funis</button>
           </div>
 
           <div style="margin-top: 32px; padding: 20px; background: #252836; border-radius: 12px; border-left: 4px solid #6366f1;">
@@ -406,10 +397,14 @@
               <code style="display: block; background: #1a1d27; padding: 8px 12px; border-radius: 6px; margin-top: 6px; color: #9ca3af; font-family: monospace; font-size: 12px;">
                 https://quiz.qigongbrasil.com/
               </code>
-              <small style="color: #6b7280; display: block; margin-top: 4px;">
-                ➜ Redireciona para: <span style="color: #9ca3af;" id="display_perpetuo_url">/resultados.html</span>
-              </small>
+
+              <p style="color:#9ca3af;font-size:12px;margin:14px 0 10px;">➜ Configure abaixo a página de destino de cada diagnóstico. Se um elemento ficar vazio, cai na <strong>URL Padrão</strong> (<span id="display_perpetuo_url">/resultados.html</span>).</p>
+              <div class="grid-2" id="perpetuoElementosList" style="margin-top:4px;"></div>
             </div>
+          </div>
+
+          <div class="btn-group" style="margin-top: 20px;">
+            <button onclick="saveFunis()" style="background: #22c55e;">💾 Salvar Funis</button>
           </div>
         </div>
       </div>
