@@ -368,13 +368,7 @@
         <div class="section">
           <h2>URLs dos Funis</h2>
 
-          <div class="form-group">
-            <label>URL Padrão (sem campanha)</label>
-            <input type="text" id="funil_perpetuo_url" placeholder="/resultados.html" />
-            <small>Usada quando nenhum utm_campaign é reconhecido (funil evergreen)</small>
-          </div>
-
-          <h3 style="margin-top: 28px; margin-bottom: 16px; color: #a5b4fc;">Campanhas por utm_campaign</h3>
+          <h3 style="margin-top: 8px; margin-bottom: 16px; color: #a5b4fc;">Campanhas por utm_campaign</h3>
           <div id="campanhasList"></div>
           <div class="btn-group" style="margin-top: 12px;">
             <button onclick="addCampanha()">+ Nova Campanha</button>
@@ -398,7 +392,7 @@
                 https://quiz.qigongbrasil.com/
               </code>
 
-              <p style="color:#9ca3af;font-size:12px;margin:14px 0 10px;">➜ Configure abaixo a página de destino de cada diagnóstico. Se um elemento ficar vazio, cai na <strong>URL Padrão</strong> (<span id="display_perpetuo_url">/resultados.html</span>).</p>
+              <p style="color:#9ca3af;font-size:12px;margin:14px 0 10px;">➜ Configure abaixo a página de destino de cada diagnóstico. Se um elemento ficar vazio, cai na página padrão (<span id="display_perpetuo_url">/resultados.html</span>).</p>
               <div class="grid-2" id="perpetuoElementosList" style="margin-top:4px;"></div>
             </div>
           </div>
@@ -669,8 +663,6 @@
       const funis = configs.funis || {};
       const perpetuoUrl = funis.perpetuo_url || '/resultados.html';
 
-      document.getElementById('funil_perpetuo_url').value = perpetuoUrl;
-
       const displayPerpetuoEl = document.getElementById('display_perpetuo_url');
       if (displayPerpetuoEl) displayPerpetuoEl.textContent = perpetuoUrl;
 
@@ -794,7 +786,8 @@
       });
 
       const funis = {
-        perpetuo_url: document.getElementById('funil_perpetuo_url').value,
+        // Página padrão (fallback) mantida nos bastidores; não há mais campo visível
+        perpetuo_url: (configs.funis && configs.funis.perpetuo_url) || '/resultados.html',
         perpetuo_urls_por_elemento: perpetuoUrlsPorElemento,
         campanhas: campanhas.filter(c => c && c.utm_campaign)
       };
