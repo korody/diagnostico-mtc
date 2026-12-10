@@ -737,7 +737,22 @@
     function addCampanha() {
       if (!configs.funis) configs.funis = {};
       if (!configs.funis.campanhas) configs.funis.campanhas = [];
-      configs.funis.campanhas.push({ nome: '', utm_campaign: '', url: '' });
+
+      // Herda as URLs padrão atuais (lê do formulário, inclui edições não salvas)
+      const padraoUrls = {};
+      document.querySelectorAll('[data-perpetuo-elemento]').forEach(input => {
+        const val = input.value.trim();
+        if (val) padraoUrls[input.dataset.perpetuoElemento] = val;
+      });
+      // Preserva as URLs padrão atuais ao re-renderizar
+      configs.funis.perpetuo_urls_por_elemento = padraoUrls;
+
+      configs.funis.campanhas.push({
+        nome: '',
+        utm_campaign: '',
+        url: '',
+        urls_por_elemento: { ...padraoUrls }
+      });
       renderFunis();
     }
 
