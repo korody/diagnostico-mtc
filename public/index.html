@@ -10,6 +10,49 @@
     <meta property="og:type" content="website" />
     <link rel="icon" href="/images/Logo-Mestre-Ye-Oficial.png" />
     <title>Anamnese Express MTC - Mestre Ye | Diagnóstico Personalizado</title>
+
+    <!-- Injeção de Pixel / GTM configurado no painel admin (/admin → aba Pixel / GTM) -->
+    <script>
+      (function () {
+        try {
+          var apiBase = location.hostname === 'localhost' ? 'http://localhost:3001' : '';
+
+          function injectHTML(html, target) {
+            if (!html || !target) return;
+            var tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            Array.prototype.slice.call(tpl.content.childNodes).forEach(function (node) {
+              if (node.tagName === 'SCRIPT') {
+                // Recria o <script> para que o navegador o execute
+                var s = document.createElement('script');
+                for (var i = 0; i < node.attributes.length; i++) {
+                  s.setAttribute(node.attributes[i].name, node.attributes[i].value);
+                }
+                s.text = node.textContent;
+                target.appendChild(s);
+              } else {
+                target.appendChild(node.cloneNode(true));
+              }
+            });
+          }
+
+          function whenBody(cb) {
+            if (document.body) { cb(); }
+            else { document.addEventListener('DOMContentLoaded', cb); }
+          }
+
+          fetch(apiBase + '/api/admin/config?key=tracking')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !data.success || !data.value) return;
+              var t = data.value;
+              if (t.head) injectHTML(t.head, document.head);
+              if (t.body) whenBody(function () { injectHTML(t.body, document.body); });
+            })
+            .catch(function () {});
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <noscript>Você precisa habilitar o JavaScript para rodar este app.</noscript>
