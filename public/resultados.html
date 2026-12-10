@@ -5,6 +5,49 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Seu Diagnóstico Está Pronto - Quiz MTC</title>
+
+  <!-- Injeção de Pixel / GTM configurado no painel admin (/admin → aba Pixel / GTM) -->
+  <script>
+    (function () {
+      try {
+        var apiBase = location.hostname === 'localhost' ? 'http://localhost:3001' : '';
+
+        function injectHTML(html, target) {
+          if (!html || !target) return;
+          var tpl = document.createElement('template');
+          tpl.innerHTML = html;
+          Array.prototype.slice.call(tpl.content.childNodes).forEach(function (node) {
+            if (node.tagName === 'SCRIPT') {
+              var s = document.createElement('script');
+              for (var i = 0; i < node.attributes.length; i++) {
+                s.setAttribute(node.attributes[i].name, node.attributes[i].value);
+              }
+              s.text = node.textContent;
+              target.appendChild(s);
+            } else {
+              target.appendChild(node.cloneNode(true));
+            }
+          });
+        }
+
+        function whenBody(cb) {
+          if (document.body) { cb(); }
+          else { document.addEventListener('DOMContentLoaded', cb); }
+        }
+
+        fetch(apiBase + '/api/admin/config?key=tracking')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.success || !data.value) return;
+            var t = data.value;
+            if (t.head) injectHTML(t.head, document.head);
+            if (t.body) whenBody(function () { injectHTML(t.body, document.body); });
+          })
+          .catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
   <style>
     * {
