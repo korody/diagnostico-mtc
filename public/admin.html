@@ -344,27 +344,14 @@
       </header>
 
       <div class="tabs">
-        <div class="tab active" onclick="switchTab('produtos')">Produtos e Preços</div>
-        <div class="tab" onclick="switchTab('funis')">Funis e URLs</div>
+        <div class="tab active" onclick="switchTab('funis')">Funis e URLs</div>
         <div class="tab" onclick="switchTab('depoimentos')">Depoimentos</div>
         <div class="tab" onclick="switchTab('whatsapp')">WhatsApp</div>
         <div class="tab" onclick="switchTab('tracking')">Pixel / GTM</div>
       </div>
 
-      <!-- Tab: Produtos -->
-      <div id="tab-produtos" class="tab-content active">
-        <div class="section">
-          <h2>Produtos e Preços</h2>
-          <div id="produtosList"></div>
-          <div class="btn-group">
-            <button onclick="addProduto()">+ Adicionar Produto</button>
-            <button onclick="saveProdutos()" style="background: #22c55e;">💾 Salvar Produtos</button>
-          </div>
-        </div>
-      </div>
-
       <!-- Tab: Funis -->
-      <div id="tab-funis" class="tab-content">
+      <div id="tab-funis" class="tab-content active">
         <div class="section">
           <h2>URLs dos Funis</h2>
 
@@ -549,7 +536,6 @@
 
         if (data.success) {
           configs = data.configs;
-          renderProdutos();
           renderFunis();
           renderDepoimentos();
           renderWhatsapp();
