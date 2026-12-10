@@ -41,11 +41,33 @@
             else { document.addEventListener('DOMContentLoaded', cb); }
           }
 
+          function injectGTM(id) {
+            if (!id || !/^GTM-[A-Z0-9]+$/i.test(id)) return;
+            // Snippet oficial do Google Tag Manager (head)
+            (function (w, d, s, l, i) {
+              w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+              var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+              j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+              f.parentNode.insertBefore(j, f);
+            })(window, document, 'script', 'dataLayer', id);
+            // <noscript> do GTM (body)
+            whenBody(function () {
+              var ns = document.createElement('noscript');
+              var ifr = document.createElement('iframe');
+              ifr.src = 'https://www.googletagmanager.com/ns.html?id=' + id;
+              ifr.height = '0'; ifr.width = '0';
+              ifr.style.display = 'none'; ifr.style.visibility = 'hidden';
+              ns.appendChild(ifr);
+              document.body.insertBefore(ns, document.body.firstChild);
+            });
+          }
+
           fetch(apiBase + '/api/admin/config?key=tracking')
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (data) {
               if (!data || !data.success || !data.value) return;
               var t = data.value;
+              if (t.gtm_id) injectGTM(t.gtm_id);
               if (t.head) injectHTML(t.head, document.head);
               if (t.body) whenBody(function () { injectHTML(t.body, document.body); });
             })
