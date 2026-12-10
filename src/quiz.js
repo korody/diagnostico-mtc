@@ -1029,8 +1029,17 @@ const QuizMTC = () => {
           const lancamentoUrl = funilUrls.lancamento_url || 'https://mestre-ye.vercel.app';
           redirectUrl = `${lancamentoUrl}?email=${encodeURIComponent(dadosLead.EMAIL)}`;
         } else {
-          // Fallback: funil perpétuo
-          const perpetuoUrl = funilUrls.perpetuo_url || '/resultados.html';
+          // Fallback: funil perpétuo (sem campanha)
+          // URL específica do elemento diagnosticado → senão URL Padrão
+          const perpetuoPorElemento = funilUrls.perpetuo_urls_por_elemento || {};
+          let perpetuoElementoUrl = null;
+          if (elemento) {
+            const elementoNorm = normalizarElemento(elemento);
+            const chave = Object.keys(perpetuoPorElemento)
+              .find(k => normalizarElemento(k) === elementoNorm);
+            if (chave) perpetuoElementoUrl = perpetuoPorElemento[chave];
+          }
+          const perpetuoUrl = perpetuoElementoUrl || funilUrls.perpetuo_url || '/resultados.html';
           const fullPerpetuoUrl = perpetuoUrl.startsWith('http') ? perpetuoUrl : `${baseUrl}${perpetuoUrl}`;
           redirectUrl = `${fullPerpetuoUrl}?email=${encodeURIComponent(dadosLead.EMAIL)}`;
         }

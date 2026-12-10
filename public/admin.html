@@ -374,6 +374,14 @@
             <small>Usada quando nenhum utm_campaign é reconhecido (funil evergreen)</small>
           </div>
 
+          <details style="margin-top:8px;border:1px solid #2a2f3a;border-radius:8px;padding:0 12px;">
+            <summary id="perpetuo_elementos_summary" style="cursor:pointer;padding:12px 0;color:#a5b4fc;font-size:13px;font-weight:600;">
+              URLs por diagnóstico (opcional)
+            </summary>
+            <p style="color:#9ca3af;font-size:12px;margin:0 0 12px;">Sem campanha, se preenchido, o lead com esse diagnóstico é redirecionado para a URL abaixo. Caso contrário, cai na URL Padrão acima.</p>
+            <div class="grid-2" id="perpetuoElementosList"></div>
+          </details>
+
           <h3 style="margin-top: 28px; margin-bottom: 16px; color: #a5b4fc;">Campanhas por utm_campaign</h3>
           <div id="campanhasList"></div>
           <div class="btn-group" style="margin-top: 12px;">
@@ -671,7 +679,24 @@
       const displayPerpetuoEl = document.getElementById('display_perpetuo_url');
       if (displayPerpetuoEl) displayPerpetuoEl.textContent = perpetuoUrl;
 
+      renderPerpetuoElementos(funis.perpetuo_urls_por_elemento || {});
       renderCampanhas(funis.campanhas || []);
+    }
+
+    // URLs por diagnóstico do funil padrão (sem campanha)
+    function renderPerpetuoElementos(urlsElem) {
+      const container = document.getElementById('perpetuoElementosList');
+      if (!container) return;
+      container.innerHTML = ELEMENTOS_DIAGNOSTICO.map(e => `
+        <div class="form-group">
+          <label>${e.emoji} ${e.nome}</label>
+          <input type="url" data-perpetuo-elemento="${e.key}" value="${urlsElem[e.key] || ''}" placeholder="Usa a URL Padrão se vazio" style="width:100%;" />
+        </div>
+      `).join('');
+
+      const preenchidos = ELEMENTOS_DIAGNOSTICO.filter(e => urlsElem[e.key]).length;
+      const summary = document.getElementById('perpetuo_elementos_summary');
+      if (summary) summary.textContent = `URLs por diagnóstico (opcional)${preenchidos ? ` — ${preenchidos} configurada(s)` : ''}`;
     }
 
     // Tipos de diagnóstico (5 elementos da MTC) — chaves iguais às do api/diagnosticos.json
@@ -766,8 +791,16 @@
         }
       });
 
+      // URLs por diagnóstico do funil padrão (sem campanha)
+      const perpetuoUrlsPorElemento = {};
+      document.querySelectorAll('[data-perpetuo-elemento]').forEach(input => {
+        const val = input.value.trim();
+        if (val) perpetuoUrlsPorElemento[input.dataset.perpetuoElemento] = val;
+      });
+
       const funis = {
         perpetuo_url: document.getElementById('funil_perpetuo_url').value,
+        perpetuo_urls_por_elemento: perpetuoUrlsPorElemento,
         campanhas: campanhas.filter(c => c && c.utm_campaign)
       };
       await saveConfig('funis', funis);
