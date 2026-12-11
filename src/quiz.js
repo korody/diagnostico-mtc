@@ -983,7 +983,27 @@ const QuizMTC = () => {
         console.log('  Novo usuário?', result.is_new_user);
         console.log('  Diagnóstico:', result.diagnostico);
         console.log('  Redirect URL:', result.redirect_url);
-        
+
+        // Dispara evento de conclusão do quiz no dataLayer do GTM.
+        // No GTM, crie um gatilho de "Evento personalizado" com nome: quiz_submit
+        try {
+          const diag = result.diagnostico || {};
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'quiz_submit',
+            quiz_elemento: diag.elemento || null,
+            quiz_perfil: diag.perfil || null,
+            quiz_lead_score: typeof diag.leadScore !== 'undefined' ? diag.leadScore : null,
+            quiz_quadrante: typeof diag.quadrante !== 'undefined' ? diag.quadrante : null,
+            quiz_is_vip: diag.is_vip || false,
+            utm_campaign: utmCampaign || null,
+            funil: funil
+          });
+          console.log('📊 Evento "quiz_submit" enviado ao dataLayer');
+        } catch (e) {
+          console.warn('⚠️ Falha ao enviar evento ao dataLayer:', e);
+        }
+
         // Redirect baseado em utm_campaign (prioridade) ou funil (fallback)
         const baseUrl = window.location.hostname === 'localhost'
           ? 'http://localhost:3001'
