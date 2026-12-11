@@ -1363,6 +1363,8 @@ if (step === 'identificacao') {
 
           {/* Botão Principal */}
           <button
+            id="btn-iniciar-diagnostico"
+            data-gtm="iniciar-diagnostico"
             onClick={handleIniciarQuiz}
             className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 flex items-center justify-center gap-2 transform hover:scale-[1.02]"
           >
@@ -1831,6 +1833,8 @@ if (step === 'quiz') {
           )}
           
           <button
+            id={perguntaAtual === perguntas.length - 1 ? 'btn-finalizar-quiz' : 'btn-avancar-pergunta'}
+            data-gtm={perguntaAtual === perguntas.length - 1 ? 'finalizar-quiz' : 'avancar-pergunta'}
             onClick={proximaPergunta}
             disabled={!respostaAtualValida() || processando}
             className={`flex-1 font-bold py-4 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg ${
