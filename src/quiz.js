@@ -1364,13 +1364,16 @@ if (step === 'identificacao') {
           {/* Botão Principal
               É um <a> (e não <button>) de propósito: o acionador do GTM é do tipo
               "Clique - Apenas links" (gtm.linkClick), que só dispara em elementos <a>.
-              O texto precisa ser exatamente "INICIAR DIAGNÓSTICO" (condição Click Text). */}
+              O texto precisa ser exatamente "INICIAR DIAGNÓSTICO" (condição Click Text).
+              Não usamos preventDefault: se o acionador estiver com "Verificar validação"
+              ligada, o GTM só dispara as tags quando a navegação do link acontece de fato.
+              O href é só uma âncora, então não recarrega a página. */}
           <a
             id="btn-iniciar-diagnostico"
             data-gtm="iniciar-diagnostico"
             href="#iniciar-diagnostico"
             role="button"
-            onClick={(e) => { e.preventDefault(); handleIniciarQuiz(); }}
+            onClick={handleIniciarQuiz}
             className="w-full cursor-pointer no-underline bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 flex items-center justify-center gap-2 transform hover:scale-[1.02]"
           >
             INICIAR DIAGNÓSTICO
