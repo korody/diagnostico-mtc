@@ -1361,16 +1361,21 @@ if (step === 'identificacao') {
             </p>
           </div>
 
-          {/* Botão Principal */}
-          <button
+          {/* Botão Principal
+              É um <a> (e não <button>) de propósito: o acionador do GTM é do tipo
+              "Clique - Apenas links" (gtm.linkClick), que só dispara em elementos <a>.
+              O texto precisa ser exatamente "INICIAR DIAGNÓSTICO" (condição Click Text). */}
+          <a
             id="btn-iniciar-diagnostico"
             data-gtm="iniciar-diagnostico"
-            onClick={handleIniciarQuiz}
-            className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 flex items-center justify-center gap-2 transform hover:scale-[1.02]"
+            href="#iniciar-diagnostico"
+            role="button"
+            onClick={(e) => { e.preventDefault(); handleIniciarQuiz(); }}
+            className="w-full cursor-pointer no-underline bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 flex items-center justify-center gap-2 transform hover:scale-[1.02]"
           >
             INICIAR DIAGNÓSTICO
             <ChevronRight className="w-5 h-5" />
-          </button>
+          </a>
         </div>
 
       </div>
