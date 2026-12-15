@@ -39,6 +39,9 @@ const QuizMTC = () => {
   const [step, setStep] = useState(temDadosURL ? 'quiz' : 'identificacao');
   const [funil, setFunil] = useState(urlParams.funil); // 'perpetuo' ou 'lancamento'
   const [utmCampaign] = useState(urlParams.utm_campaign); // capturado uma vez e persistido
+  // Query string original da página (utm_*, gclid, fbclid, ttclid...) capturada uma vez,
+  // para ser repassada integralmente à página de destino no final do quiz.
+  const [queryOriginal] = useState(() => window.location.search);
 
   // Estados para controle de etapas e transições
   const [etapaAtual, setEtapaAtual] = useState(0);
@@ -1009,6 +1012,29 @@ const QuizMTC = () => {
           ? 'http://localhost:3001'
           : '';
 
+        // Monta a URL de destino preservando a query string que já estiver configurada
+        // nela e repassando todos os parâmetros que chegaram no quiz
+        // (utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, fbclid...).
+        // O e-mail do lead é sempre incluído: é a chave usada pela página de resultados.
+        const montarUrlDestino = (destino) => {
+          const limpo = (destino || '').toString().trim();
+          const base = limpo.startsWith('http') ? limpo : `${baseUrl}${limpo}`;
+          try {
+            const url = new URL(base, window.location.origin);
+            // Parâmetros de origem: não sobrescrevem o que o admin configurou na URL
+            new URLSearchParams(queryOriginal).forEach((valor, chave) => {
+              if (!valor) return;
+              if (!url.searchParams.has(chave)) url.searchParams.set(chave, valor);
+            });
+            if (dadosLead.EMAIL) url.searchParams.set('email', dadosLead.EMAIL);
+            return url.toString();
+          } catch (e) {
+            // URL mal formada: mantém o comportamento antigo para não travar o redirect
+            console.warn('⚠️ URL de destino inválida, usando formato simples:', base, e);
+            return `${base}?email=${encodeURIComponent(dadosLead.EMAIL)}`;
+          }
+        };
+
         let redirectUrl;
         const campanhas = funilUrls.campanhas || [];
         // Comparação case-insensitive (ex.: "BNY3" === "bny3") e sem espaços extras
@@ -1042,12 +1068,11 @@ const QuizMTC = () => {
 
         if (campanha && urlCampanha) {
           // Campanha específica encontrada pelo utm_campaign
-          const url = urlCampanha.startsWith('http') ? urlCampanha : `${baseUrl}${urlCampanha}`;
-          redirectUrl = `${url}?email=${encodeURIComponent(dadosLead.EMAIL)}`;
+          redirectUrl = montarUrlDestino(urlCampanha);
         } else if (funil === 'lancamento') {
           // Fallback: funil de lançamento
           const lancamentoUrl = funilUrls.lancamento_url || 'https://mestre-ye.vercel.app';
-          redirectUrl = `${lancamentoUrl}?email=${encodeURIComponent(dadosLead.EMAIL)}`;
+          redirectUrl = montarUrlDestino(lancamentoUrl);
         } else {
           // Fallback: funil perpétuo (sem campanha)
           // URL específica do elemento diagnosticado → senão URL Padrão
@@ -1060,8 +1085,7 @@ const QuizMTC = () => {
             if (chave) perpetuoElementoUrl = perpetuoPorElemento[chave];
           }
           const perpetuoUrl = perpetuoElementoUrl || funilUrls.perpetuo_url || '/resultados.html';
-          const fullPerpetuoUrl = perpetuoUrl.startsWith('http') ? perpetuoUrl : `${baseUrl}${perpetuoUrl}`;
-          redirectUrl = `${fullPerpetuoUrl}?email=${encodeURIComponent(dadosLead.EMAIL)}`;
+          redirectUrl = montarUrlDestino(perpetuoUrl);
         }
 
         console.log('🔄 Redirecionando para:', redirectUrl);
