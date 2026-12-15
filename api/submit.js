@@ -68,7 +68,7 @@ module.exports = async (req, res) => {
     const reqId = (logger && typeof logger.mkid === 'function') ? logger.mkid() : `req-${Date.now()}`;
     logger && logger.info && logger.info(reqId, '📥 Requisição recebida em /api/submit', { env: { SUPABASE_URL: !!process.env.SUPABASE_URL, SUPABASE_KEY: !!process.env.SUPABASE_KEY } });
     
-    const { lead, respostas, utm_campaign } = req.body;
+    const { lead, respostas, utm_campaign, utm_source, utm_medium, utm_content, utm_term } = req.body;
 
     // Validações básicas
     if (!lead || !lead.NOME || !lead.EMAIL || !lead.CELULAR) {
@@ -170,6 +170,10 @@ module.exports = async (req, res) => {
       investimento_mensal_atual: dadosArquetipo.investimento_mensal_atual,
       // Rastreamento de campanha
       utm_campaign: utm_campaign || null,
+      utm_source: utm_source || null,
+      utm_medium: utm_medium || null,
+      utm_content: utm_content || null,
+      utm_term: utm_term || null,
       // Segmentação e qualificação (estrutura nova de perguntas)
       // estado: era P17, agora P14 | custo mensal: era P21, agora P12
       estado: respostas.P14 || null,
@@ -250,7 +254,23 @@ module.exports = async (req, res) => {
     // ============================================
     // 4️⃣ SALVAR QUIZ_LEADS (com user_id se criou)
     // ============================================
-    
+
+    // Colunas de UTM que podem ainda não existir na tabela (ver
+    // migrations/add-utm-columns.sql). Se o Postgres reclamar da coluna,
+    // reenviamos sem elas para não perder o lead.
+    const COLUNAS_UTM_OPCIONAIS = ['utm_source', 'utm_medium', 'utm_content', 'utm_term'];
+    const semColunasUtm = (dados) => {
+      const copia = { ...dados };
+      COLUNAS_UTM_OPCIONAIS.forEach(c => delete copia[c]);
+      return copia;
+    };
+    const colunaInexistente = (erro) => !!erro && (
+      erro.code === '42703' || /column .* does not exist/i.test(erro.message || '')
+    );
+    const avisarMigrationPendente = (erro) => {
+      logger && logger.warn && logger.warn(reqId, '⚠️ Colunas de UTM ausentes em quiz_leads — rode migrations/add-utm-columns.sql no Supabase', { erro: erro.message });
+    };
+
     // Verificar se lead já existe (usando telefone E.164)
     const { data: existe } = await supabase
       .from('quiz_leads')
@@ -266,11 +286,22 @@ module.exports = async (req, res) => {
       };
       if (userId) updateData.user_id = userId;
       
-      await supabase
+      let { error: updateErr } = await supabase
         .from('quiz_leads')
         .update(updateData)
         .eq('celular', celularE164);
-        
+
+      if (colunaInexistente(updateErr)) {
+        avisarMigrationPendente(updateErr);
+        ({ error: updateErr } = await supabase
+          .from('quiz_leads')
+          .update(semColunasUtm(updateData))
+          .eq('celular', celularE164));
+      }
+      if (updateErr) {
+        logger && logger.error && logger.error(reqId, '⚠️ Falha ao atualizar lead', { erro: updateErr.message });
+      }
+
       logger && logger.info && logger.info(reqId, '✅ Lead ATUALIZADO', { id: existe.id, userId });
       // Registrar evento
       try {
@@ -294,12 +325,21 @@ module.exports = async (req, res) => {
       };
       if (userId) insertData.user_id = userId;
       
-      const { data: inserted, error: insertErr } = await supabase
+      let { data: inserted, error: insertErr } = await supabase
         .from('quiz_leads')
         .insert(insertData)
         .select('id')
         .maybeSingle();
-      
+
+      if (colunaInexistente(insertErr)) {
+        avisarMigrationPendente(insertErr);
+        ({ data: inserted, error: insertErr } = await supabase
+          .from('quiz_leads')
+          .insert(semColunasUtm(insertData))
+          .select('id')
+          .maybeSingle());
+      }
+
       if (insertErr) throw insertErr;
         
       logger && logger.info && logger.info(reqId, '✅ DIAGNÓSTICO RECEBIDO | Lead INSERIDO', { id: inserted?.id, userId });

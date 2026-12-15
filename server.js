@@ -516,7 +516,7 @@ app.get('/api/leads/search', async (req, res) => {
 // ===== ROTA: SUBMIT QUIZ =====
 app.post('/api/submit', async (req, res) => {
   try {
-    const { lead, respostas, funil, utm_campaign } = req.body;
+    const { lead, respostas, funil, utm_campaign, utm_source, utm_medium, utm_content, utm_term } = req.body;
     
     console.log('\n📥 NOVO QUIZ:', lead.NOME);
     
@@ -598,7 +598,11 @@ app.post('/api/submit', async (req, res) => {
       // Tipo de funil (perpétuo ou lançamento)
       funil: funil || 'perpetuo',
       // Rastreamento de campanha
-      utm_campaign: utm_campaign || null
+      utm_campaign: utm_campaign || null,
+      utm_source: utm_source || null,
+      utm_medium: utm_medium || null,
+      utm_content: utm_content || null,
+      utm_term: utm_term || null
     };
     
     // ============================================

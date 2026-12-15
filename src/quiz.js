@@ -25,7 +25,11 @@ const QuizMTC = () => {
       celular: getParam('celular', 'telefone', 'phone', 'whatsapp', 'tel'),
       leadId: getParam('leadId', 'lead_id', 'id'),
       funil: getParam('funil', 'funnel') || 'perpetuo', // 'perpetuo' ou 'lancamento'
-      utm_campaign: getParam('utm_campaign') || null
+      utm_campaign: getParam('utm_campaign') || null,
+      utm_source: getParam('utm_source') || null,
+      utm_medium: getParam('utm_medium') || null,
+      utm_content: getParam('utm_content') || null,
+      utm_term: getParam('utm_term') || null
     };
   };
 
@@ -39,6 +43,13 @@ const QuizMTC = () => {
   const [step, setStep] = useState(temDadosURL ? 'quiz' : 'identificacao');
   const [funil, setFunil] = useState(urlParams.funil); // 'perpetuo' ou 'lancamento'
   const [utmCampaign] = useState(urlParams.utm_campaign); // capturado uma vez e persistido
+  // Demais UTMs, também capturados uma vez, para gravar no lead junto com o diagnóstico
+  const [utms] = useState({
+    utm_source: urlParams.utm_source,
+    utm_medium: urlParams.utm_medium,
+    utm_content: urlParams.utm_content,
+    utm_term: urlParams.utm_term
+  });
   // Query string original da página (utm_*, gclid, fbclid, ttclid...) capturada uma vez,
   // para ser repassada integralmente à página de destino no final do quiz.
   const [queryOriginal] = useState(() => window.location.search);
@@ -935,7 +946,11 @@ const QuizMTC = () => {
         },
         respostas: respostas,
         funil: funil, // 'perpetuo' ou 'lancamento'
-        utm_campaign: utmCampaign || null
+        utm_campaign: utmCampaign || null,
+        utm_source: utms.utm_source || null,
+        utm_medium: utms.utm_medium || null,
+        utm_content: utms.utm_content || null,
+        utm_term: utms.utm_term || null
       };
       
       console.log('📞 Telefone formatado para E.164:', celularE164);
@@ -1000,6 +1015,10 @@ const QuizMTC = () => {
             quiz_quadrante: typeof diag.quadrante !== 'undefined' ? diag.quadrante : null,
             quiz_is_vip: diag.is_vip || false,
             utm_campaign: utmCampaign || null,
+            utm_source: utms.utm_source || null,
+            utm_medium: utms.utm_medium || null,
+            utm_content: utms.utm_content || null,
+            utm_term: utms.utm_term || null,
             funil: funil
           });
           console.log('📊 Evento "quiz_submit" enviado ao dataLayer');
